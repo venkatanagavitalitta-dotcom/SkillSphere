@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillSphere Coding Academy</title>
+<style>
+body{margin:0}[hidden]{display:none!important}
+/* layout: sticky tab nav, one view at a time */
+:root{--bg:#f4f7fb;--card:#fff;--fg:#14213d;--mut:#55617a;--ac:#2650d8;--on:#fff;--line:#d7deeb;--ok:#13714a;--bad:#b32d3a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1424;--card:#172036;--fg:#e8edf8;--mut:#a5b0c9;--ac:#8ea9ff;--on:#0e1424;--line:#2c3856;--ok:#6fd3a5;--bad:#ff929c;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1424;--card:#172036;--fg:#e8edf8;--mut:#a5b0c9;--ac:#8ea9ff;--on:#0e1424;--line:#2c3856;--ok:#6fd3a5;--bad:#ff929c;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,sans-serif}
+main,nav,header{max-width:880px;margin:auto;padding-left:16px;padding-right:16px}
+header{padding-top:18px}h1{margin:0;font-size:1.5rem}h2{margin:8px 0}p{margin:6px 0}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding-block:12px}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:7px 12px;cursor:pointer;text-decoration:none}
+button[aria-pressed=true],.primary{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:8px}.mut{color:var(--mut)}
+input,select,textarea{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%;box-sizing:border-box}
+textarea,pre{width:100%;box-sizing:border-box;font:13px/1.5 ui-monospace,monospace}pre{overflow:auto;white-space:pre-wrap;border:1px dashed var(--line);padding:10px;border-radius:8px}
+progress{width:100%;accent-color:var(--ac)}
+#feed{height:520px;max-width:292px;margin:auto;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:16px;background:#101935}
+.reel{height:520px;scroll-snap-align:start;color:#fff;padding:18px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,#101935,#2a3f8f)}
+.reel pre{border-color:#8ea9ff}.reel .step{font-size:1.25rem}.reel button{background:#fff;color:#101935}.reel button[aria-pressed=true]{background:#ffd166}
+canvas{width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;touch-action:none}
+</style>
+</head>
+<body>
+<header><h1>SkillSphere Coding Academy</h1><p class="mut">Learn from zero to developer. Starter version.</p></header>
+<nav id="nav"></nav>
+<main>
+<section id="Home">
+ <div class="card"><h2>Your dashboard</h2><p id="stats"></p><progress id="prog" max="6" value="0"></progress><p class="mut">Progress is saved only in this browser. There are no accounts yet.</p></div>
+ <div class="card"><h2>Not connected yet</h2><p>This version has no AI teacher, login, shared database, Java or Python code runner, Instagram feed or live job listings. Those need a server and approved API access.</p></div>
+</section>
+<section id="Roadmap" hidden><h2>6-month roadmap</h2><div id="road"></div></section>
+<section id="Lessons" hidden><h2>Starter lessons</h2><select id="pick" aria-label="Choose lesson"></select>
+ <div class="card"><h2 id="lt"></h2><p id="lx"></p><pre id="lc"></pre><div class="row"><button id="read" class="primary">Read aloud</button><button id="pause">Pause or resume</button><button id="stop">Stop</button><button id="done">Mark as learned</button></div><p id="vm" class="mut" role="status"></p></div>
+ <div class="card"><h2>Quick check</h2><p id="qq"></p><div class="row" id="qa"></div><p id="qf" role="status"></p></div></section>
+<section id="Reels" hidden><h2>Learning reels</h2><p class="mut">These are short animated text lessons. They play by themselves. Scroll for the next one. <span id="time"></span></p>
+ <div class="row"><button id="play" aria-pressed="false">Pause</button><label>Play your own video <input type="file" id="vid" accept="video/*"></label></div>
+ <video id="myv" controls muted playsinline hidden style="width:100%;max-height:420px"></video><div id="feed"></div></section>
+<section id="Whiteboard" hidden><h2>Whiteboard</h2><div class="row"><label>Pen <input type="color" id="col" value="#000000"></label><button id="loop">Animate a loop</button><button id="clr">Clear</button></div><canvas id="cv" width="800" height="500"></canvas></section>
+<section id="Code" hidden><h2>JavaScript practice</h2><p class="mut">Only JavaScript runs here. Print with console.log().</p><textarea id="src" rows="9" spellcheck="false">for (let i = 1; i <= 3; i++) {
+  console.log("Round " + i);
+}</textarea><div class="row"><button id="run" class="primary">Run code</button></div><pre id="out" aria-live="polite">Output appears here.</pre></section>
+<section id="Jobs" hidden><h2>Jobs and application tracker</h2><div class="card"><p>Search real openings on these sites:</p><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wellfound.com/jobs">Wellfound (startups)</a><a class="btn" target="_blank" rel="noopener" href="https://www.ycombinator.com/jobs">Y Combinator jobs</a><a class="btn" target="_blank" rel="noopener" href="https://www.linkedin.com/jobs/">LinkedIn Jobs</a></div></div>
+ <form id="jf" class="row"><input id="co" placeholder="Company" required aria-label="Company"><input id="ro" placeholder="Role" required aria-label="Role"><button class="primary">Add application</button></form><div id="jl"></div></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+let S={done:[],jobs:[],day:"",sec:0};try{Object.assign(S,JSON.parse(localStorage.getItem("ssa")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("ssa",JSON.stringify(S))}catch(e){}};
+const L=[
+["Java: Variables","A variable is like a labelled box. It keeps a value. In Java, you say what type of value the box holds.","int age = 10;\nSystem.out.println(age);","What does int hold?",["Whole numbers","Sentences"]],
+["Python: Loops","A loop repeats work, like clapping three times.","for i in range(3):\n    print(\"Clap\")","How many times does this print?",["3","4"]],
+["JavaScript: Functions","A function is like a recipe. You write it once and use it many times.","function greet(name) {\n  console.log(\"Hi \" + name);\n}\ngreet(\"Asha\");","What makes the function run?",["Calling it","Only writing it"]],
+["Git: Commits","A commit is a save point for your project.","git add .\ngit commit -m \"First save\"","What is a commit?",["A save point","A web browser"]],
+["AI: Prompts","A prompt is the instruction you give to an AI. Clear prompts usually get better answers. Always check the answer.","Explain loops to a 10-year-old with one example.","Should you check AI answers?",["Yes","No"]],
+["APIs","An API is like a waiter. It takes your request to the kitchen and brings back the response.","GET /courses","In this example, who is the waiter?",["The API","The database"]]];
+const names=["Home","Roadmap","Lessons","Reels","Whiteboard","Code","Jobs"];let view="Home";
+function show(n){view=n;names.forEach(m=>$(m).hidden=m!==n);[...$("nav").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===n));speechSynthesis?.cancel()}
+names.forEach(n=>{const b=el("button",n);b.onclick=()=>show(n);$("nav").append(b)});
+function stats(){$("stats").textContent=`Lessons learned: ${S.done.length} of 6. Job applications: ${S.jobs.length}.`;$("prog").value=S.done.length}
+[["Programming fundamentals, Java and Python basics","Variables, conditions, loops, arrays, lists, methods, JavaScript basics"],["Advanced Java, Python, JavaScript and SQL","OOP, collections, files, async JavaScript, joins"],["Frontend, Python projects and AI basics","HTML, CSS, React, small projects, prompts"],["Java backend, automation and AI apps","Spring Boot, REST APIs, Python automation, AI APIs"],["AI automation, agents and full stack","Workflows, n8n, webhooks, agents, Git, deployment"],["Projects and final assessment","Management systems, chatbot, capstone"]].forEach((m,i)=>{const d=el("div",null,"card");d.append(el("strong",`Month ${i+1}: ${m[0]}`),el("p",m[1],"mut"));$("road").append(d)});
+let cur=0;L.forEach((l,i)=>{const o=el("option",l[0]);o.value=i;$("pick").append(o)});
+function lesson(i){cur=i;const l=L[i];$("lt").textContent=l[0];$("lx").textContent=l[1];$("lc").textContent=l[2];$("qq").textContent=l[3];$("qf").textContent="";$("vm").textContent="";$("qa").replaceChildren();
+const order=i%2?[1,0]:[0,1];order.forEach(k=>{const b=el("button",l[4][k]);b.onclick=()=>{$("qf").textContent=k?"Not yet. Read the lesson again, then try once more.":"Correct. Well done!";$("qf").style.color=k?"var(--bad)":"var(--ok)"};$("qa").append(b)});
+$("done").textContent=S.done.includes(i)?"Learned":"Mark as learned"}
+$("pick").onchange=e=>{speechSynthesis?.cancel();lesson(+e.target.value)};
+$("done").onclick=()=>{if(!S.done.includes(cur))S.done.push(cur);save();stats();lesson(cur)};
+$("read").onclick=()=>{if(!window.speechSynthesis){$("vm").textContent="Voice reading is not supported in this browser.";return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(L[cur].slice(0,3).join(". "));u.rate=.9;u.onerror=e=>{if(!/cancel|interrupt/.test(e.error))$("vm").textContent="Voice could not play on this device."};speechSynthesis.speak(u)};
+$("pause").onclick=()=>window.speechSynthesis&&(speechSynthesis.paused?speechSynthesis.resume():speechSynthesis.pause());$("stop").onclick=()=>window.speechSynthesis?.cancel();
+const reels=L.map(l=>{const r=el("div",null,"reel"),top=el("strong",l[0]),s=el("div",null,"step"),bar=el("progress"),row=el("div",null,"row");bar.max=12;bar.value=0;
+const like=el("button","Like"),mark=el("button","Save");[like,mark].forEach(b=>{b.setAttribute("aria-pressed",false);b.onclick=()=>b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")});
+const ig=el("a","Instagram","btn");ig.href="https://www.instagram.com/explore/tags/"+l[0].split(":")[0].toLowerCase()+"programming/";ig.target="_blank";ig.rel="noopener";ig.style.color="#fff";row.append(like,mark,ig);
+const bot=el("div");bot.append(bar,row);r.append(top,s,bot);$("feed").append(r);return{l,s,bar,t:0}});
+let paused=false;$("play").onclick=()=>{paused=!paused;$("play").textContent=paused?"Play":"Pause"};
+function paint(r){const k=Math.floor(r.t/4);r.s.replaceChildren(k<1?el("p",r.l[1]):k<2?el("pre",r.l[2]):el("p","Think: "+r.l[3]));r.bar.value=r.t+1}
+reels.forEach(paint);
+$("vid").onchange=e=>{const f=e.target.files[0];if(!f)return;paused=true;$("play").textContent="Play";const v=$("myv");v.src=URL.createObjectURL(f);v.hidden=false;v.play().catch(()=>{})};
+function tick(){const d=new Date().toDateString();if(S.day!==d){S.day=d;S.sec=0}
+const v=$("myv"),over=S.sec>=1800;
+if(view==="Reels"&&!document.hidden){if(!over&&(!paused||(!v.hidden&&!v.paused))){S.sec++;save()}
+if(!over&&!paused){const r=reels[Math.min(5,Math.round($("feed").scrollTop/520))];r.t=(r.t+1)%12;paint(r)}}
+if(over||view!=="Reels")v.pause();$("feed").hidden=over;
+$("time").textContent=over?"You reached today's 30-minute limit. Come back tomorrow.":`Watched today: ${Math.floor(S.sec/60)} min ${S.sec%60} s of 30 min.`}
+setInterval(tick,1000);tick();
+const cv=$("cv"),g=cv.getContext("2d");let draw=false,an;
+function clear(){clearInterval(an);g.fillStyle="#fff";g.fillRect(0,0,800,500)}clear();
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*500/r.height]};
+cv.onpointerdown=e=>{draw=true;cv.setPointerCapture(e.pointerId);g.beginPath();g.moveTo(...pt(e))};
+cv.onpointermove=e=>{if(!draw)return;g.strokeStyle=$("col").value;g.lineWidth=3;g.lineCap="round";g.lineTo(...pt(e));g.stroke()};
+cv.onpointerup=cv.onpointercancel=()=>draw=false;$("clr").onclick=clear;
+$("loop").onclick=()=>{clear();let i=0;const step=()=>{i++;g.fillStyle="#000";g.font="28px monospace";g.fillText("for i = 1 to 5",40,60);g.strokeStyle="#2650d8";g.lineWidth=3;g.strokeRect(i*140-100,180,100,100);g.fillText("i="+i,i*140-80,240);if(i>=5){clearInterval(an);g.fillText("Loop finished",40,380)}};step();an=setInterval(step,900)};
+let wk,to;$("run").onclick=()=>{wk?.terminate();clearTimeout(to);$("out").textContent="Running...";
+const code=`const out=[];console.log=(...a)=>{if(out.length<200)out.push(a.map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(" "))};onmessage=e=>{try{new Function(e.data)();postMessage(out.join("\\n")||"Finished with no output.")}catch(x){postMessage(out.join("\\n")+"\\n"+x.name+": "+x.message+"\\nHint: check spelling, brackets and quotes.")}}`;
+try{wk=new Worker(URL.createObjectURL(new Blob([code])));wk.onmessage=e=>{$("out").textContent=e.data;clearTimeout(to);wk.terminate()};wk.postMessage($("src").value);to=setTimeout(()=>{wk.terminate();$("out").textContent="Stopped after 3 seconds. Check for a loop that never ends."},3000)}catch(x){$("out").textContent="This browser blocked the code runner."}};
+function jobs(){$("jl").replaceChildren();if(!S.jobs.length)$("jl").append(el("p","No applications yet. Add the first one above.","mut"));
+S.jobs.forEach((j,i)=>{const d=el("div",null,"card row"),s=el("select");["Saved","Applied","Interview","Offer","Rejected"].forEach(x=>s.append(el("option",x)));s.value=j.s;s.setAttribute("aria-label","Status");s.onchange=()=>{j.s=s.value;save()};const x=el("button","Remove");x.onclick=()=>{S.jobs.splice(i,1);save();jobs();stats()};d.append(el("span",j.c+" - "+j.r),s,x);$("jl").append(d)})}
+$("jf").onsubmit=e=>{e.preventDefault();S.jobs.push({c:$("co").value,r:$("ro").value,s:"Saved"});e.target.reset();save();jobs();stats()};
+show("Home");lesson(0);jobs();stats();
+</script>
+</body>
+</html>
